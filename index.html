@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SRM Health Care</title>
+
+    <!-- ✅ Supabase JS Client v2 (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background-color: #c62828;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        nav {
+            background-color: #8e0000;
+            padding: 12px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 25px auto;
+            padding: 15px;
+        }
+
+        .welcome {
+            text-align: center;
+            padding: 25px;
+            background-color: white;
+            border-radius: 10px;
+        }
+
+        .welcome h2 {
+            color: #c62828;
+        }
+
+        .boxes {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .box {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 250px;
+            text-align: center;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        button {
+            background-color: #c62828;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #8e0000;
+        }
+
+        button:disabled {
+            background-color: #aaa;
+            cursor: not-allowed;
+        }
+
+        .form-box {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        /* Consent checkboxes — inline layout, not full-width */
+        .consent-group {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff8f8;
+            border: 1px solid #f5c6c6;
+            border-radius: 8px;
+        }
+
+        .consent-group p {
+            margin: 0 0 10px 0;
+            font-weight: bold;
+            color: #c62828;
+        }
+
+        .consent-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .consent-item input[type="checkbox"] {
+            width: auto;
+            margin-top: 3px;
+            flex-shrink: 0;
+            accent-color: #c62828;
+        }
+
+        .consent-item label {
+            margin-top: 0;
+            font-weight: normal;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .donor-card {
+            background-color: white;
+            padding: 18px;
+            border-left: 5px solid #c62828;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .blood-group {
+            color: #c62828;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .phone-link {
+            color: #c62828;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .phone-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Status messages */
+        .msg-success {
+            color: #2e7d32;
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .msg-error {
+            color: #b71c1c;
+            background: #ffebee;
+            border: 1px solid #ef9a9a;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        .msg-info {
+            color: #555;
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+
+        footer {
+            background-color: #8e0000;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 30px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>SRM HEALTH CARE</h1>
+    <p>Donate Blood | Save Lives</p>
+</header>
+
+<nav>
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#" onclick="showPage('register')">Register</a>
+    <a href="#" onclick="showPage('find')">Find Blood</a>
+</nav>
+
+<div class="container">
+
+    <!-- HOME PAGE -->
+
+    <section id="home" class="page active">
+
+        <div class="welcome">
+            <h2>Welcome to SRM Health Care</h2>
+
+            <p>
+                A platform connecting blood donors
+                with people who need blood.
+            </p>
+
+            <p>
+                Your one donation can save lives.
+            </p>
+        </div>
+
+        <div class="boxes">
+
+            <div class="box">
+                <h2>🩸 Blood Donor</h2>
+
+                <p>Register yourself as a blood donor.</p>
+
+                <button onclick="showPage('register')">
+                    Register as Donor
+                </button>
+            </div>
+
+            <div class="box">
+                <h2>❤️ Blood Receiver</h2>
+
+                <p>Search for donors by blood group.</p>
+
+                <button onclick="showPage('find')">
+                    Find Blood
+                </button>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- REGISTRATION PAGE -->
+
+    <section id="register" class="page">
+
+        <div class="form-box">
+
+            <h2>Donor Registration</h2>
+
+            <form onsubmit="registerDonor(event)">
+
+                <label>Name</label>
+                <input type="text" id="reg-name"
+                       placeholder="Enter your name" required>
+
+                <label>Blood Group</label>
+                <select id="reg-blood" required>
+                    <option value="">Select Blood Group</option>
+                    <option>A+</option>
+                    <option>A-</option>
+                    <option>B+</option>
+                    <option>B-</option>
+                    <option>O+</option>
+                    <option>O-</option>
+                    <option>AB+</option>
+                    <option>AB-</option>
+                </select>
+
+                <label>Age</label>
+                <input type="number" id="reg-age"
+                       min="18" max="65"
+                       placeholder="Enter your age" required>
+
+                <label>Gender</label>
+                <select id="reg-gender" required>
+                    <option value="">Select Gender</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                </select>
+
+                <label>Phone Number</label>
+                <input type="tel" id="reg-phone"
+                       pattern="[0-9]{10}"
+                       placeholder="10 digit phone number"
+                       required>
+
+                <label>SRM Branch</label>
+                <select id="reg-branch" required>
+                    <option value="">Select Branch</option>
+                    <option>SRM IST</option>
+                    <option>SRM TRP</option>
+                    <option>SRM Bharathidasan University</option>
+                    <option>SRM Medical Science</option>
+                </select>
+
+                <label>Department</label>
+                <select id="reg-department" required>
+                    <option value="">Select Department</option>
+                    <option>BSc Computer Science</option>
+                    <option>BCA</option>
+                    <option>BCom</option>
+                    <option>Other</option>
+                </select>
+
+                <label>Year</label>
+                <select id="reg-year" required>
+                    <option value="">Select Year</option>
+                    <option>First Year</option>
+                    <option>Second Year</option>
+                    <option>Third Year</option>
+                </select>
+
+                <!-- ✅ Donor Consent Checkboxes -->
+                <div class="consent-group">
+                    <p>🔒 Privacy Consent (Optional)</p>
+
+                    <div class="consent-item">
+                        <input type="checkbox" id="consent-public">
+                        <label for="consent-public">
+                            I agree to display my name, blood group, age, and
+                            college details in public donor searches so blood
+                            receivers can find me.
+                        </label>
+                    </div>
+
+                    <div class="consent-item">
+                        <input type="checkbox" id="consent-phone">
+                        <label for="consent-phone">
+                            I agree to share my phone number publicly so blood
+                            receivers can contact me directly.
+                            (Requires public listing consent above.)
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" id="reg-submit-btn">
+                    Register Donor
+                </button>
+
+            </form>
+
+            <div id="registerMessage"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FIND BLOOD PAGE -->
+
+    <section id="find" class="page">
+
+        <div class="form-box">
+
+            <h2>Find Blood Donors</h2>
+
+            <label>Select Blood Group</label>
+
+            <select id="searchBlood">
+                <option value="">Select Blood Group</option>
+                <option>A+</option>
+                <option>A-</option>
+                <option>B+</option>
+                <option>B-</option>
+                <option>O+</option>
+                <option>O-</option>
+                <option>AB+</option>
+                <option>AB-</option>
+            </select>
+
+            <button onclick="findDonors()">
+                Search Donors
+            </button>
+
+            <div id="donorResults"></div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<footer>
+    <p>SRM HEALTH CARE | Blood Donation Project</p>
+</footer>
+
+
+<script>
+
+    // =========================================================
+    // SUPABASE CONFIGURATION
+    // The client base URL must be the project URL only.
+    // The JS client automatically appends /rest/v1/ for database requests.
+    // =========================================================
+
+    const SUPABASE_URL = 'https://izhjeeagmkaglvkvwiqi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_EXYEAqivHgS_OXPLO7DYLw_f0ri0n76';
+
+    if (!window.supabase) {
+        document.getElementById('registerMessage').innerHTML =
+            '<div class="msg-error">❌ Supabase library failed to load. Check your internet connection and refresh.</div>';
+        throw new Error('Supabase JavaScript library is not loaded');
+    }
+
+    const { createClient } = window.supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false }
+    });
+
+
+    // =========================================================
+    // Page navigation — unchanged from original
+    // =========================================================
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(function(page) {
+            page.classList.remove('active');
+        });
+        document.getElementById(pageId).classList.add('active');
+    }
+
+
+    // =========================================================
+    // ✅ DONOR REGISTRATION — saves to Supabase `donors` table
+    // =========================================================
+
+    async function registerDonor(event) {
+        event.preventDefault();
+
+        const form = event.target;
+        const submitBtn = document.getElementById('reg-submit-btn');
+        const msgEl = document.getElementById('registerMessage');
+
+        if (submitBtn.disabled) return;
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Registering...';
+        msgEl.innerHTML = '';
+
+        const publicConsent = document.getElementById('consent-public').checked;
+        const phoneConsent = document.getElementById('consent-phone').checked;
+        const finalPhoneConsent = publicConsent && phoneConsent;
+
+        const age = Number.parseInt(document.getElementById('reg-age').value, 10);
+        const phone = document.getElementById('reg-phone').value.trim();
+
+        if (!Number.isInteger(age) || age < 18 || age > 65) {
+            msgEl.innerHTML = '<div class="msg-error">❌ Age must be between 18 and 65.</div>';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Register Donor';
+            return;
+        }
+
+        if (!/^\d{10}$/.test(phone)) {
+            msgEl.innerHTML = '<div class="msg-error">❌ Enter a valid 10-digit phone number.</div>';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Register Donor';
+            return;
+        }
+
+        const donor = {
+            name: document.getElementById('reg-name').value.trim(),
+            blood_group: document.getElementById('reg-blood').value,
+            age,
+            gender: document.getElementById('reg-gender').value,
+            phone,
+            branch: document.getElementById('reg-branch').value,
+            department: document.getElementById('reg-department').value,
+            year: document.getElementById('reg-year').value,
+            public_search_consent: publicConsent,
+            phone_sharing_consent: finalPhoneConsent
+        };
+
+        try {
+            const { error } = await db
+                .from('donors')
+                .insert([donor]);
+
+            if (error) {
+                throw error;
+            }
+
+            msgEl.innerHTML = `<div class="msg-success">✅ Thank you, ${donor.name}! You have been registered as a donor.</div>`;
+            form.reset();
+        } catch (error) {
+            console.error('Registration failed:', error);
+            const message = error?.message || 'Unknown registration error';
+            msgEl.innerHTML = `<div class="msg-error">❌ Registration failed: ${message}</div>`;
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Register Donor';
+        }
+    }
+
+
+    // =========================================================
+    // ✅ FIND DONORS — queries Supabase `public_donors` view
+    // Only donors who consented to public listing are returned.
+    // Phone numbers shown only for donors who consented to sharing.
+    // =========================================================
+
+    async function findDonors() {
+        const selectedBlood = document.getElementById('searchBlood').value;
+        const resultsEl     = document.getElementById('donorResults');
+
+        resultsEl.innerHTML = '';
+
+        if (!selectedBlood) {
+            resultsEl.innerHTML = '<div class="msg-info">Please select a blood group.</div>';
+            return;
+        }
+
+        resultsEl.innerHTML = '<div class="msg-info">🔍 Searching donors...</div>';
+
+        let query = db.from('public_donors').select('*').eq('blood_group', selectedBlood);
+
+        const { data: donors, error } = await query;
+
+        if (error) {
+            resultsEl.innerHTML = `<div class="msg-error">
+                ❌ Search failed: ${error.message}
+            </div>`;
+            return;
+        }
+
+        if (!donors || donors.length === 0) {
+            resultsEl.innerHTML = `<div class="msg-info">
+                No donors found for blood group <strong>${selectedBlood}</strong>.
+                Please try another group or check back later.
+            </div>`;
+            return;
+        }
+
+        resultsEl.innerHTML = '';
+
+        donors.forEach(function(donor) {
+
+            const phoneHTML = donor.phone_sharing_consent && donor.phone
+                ? `<p>📞 Phone: <a class="phone-link" href="tel:${donor.phone}">${donor.phone}</a></p>`
+                : '';
+
+            resultsEl.innerHTML += `
+                <div class="donor-card">
+
+                    <div class="blood-group">
+                        ${donor.blood_group}
+                    </div>
+
+                    <h3>${donor.name}</h3>
+
+                    <p>Age: ${donor.age}</p>
+
+                    <p>Branch: ${donor.branch}</p>
+
+                    <p>Department: ${donor.department}</p>
+
+                    <p>Year: ${donor.year}</p>
+
+                    ${phoneHTML}
+
+                </div>
+            `;
+        });
+    }
+
+</script>
+
+</body>
+</html>
